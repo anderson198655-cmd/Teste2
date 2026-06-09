@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOC Monitoramento Florestal</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f4}
+header{background:#1b5e20;color:#fff;padding:15px;text-align:center}
+nav{background:#2e7d32;color:#fff;padding:10px;display:flex;gap:10px;overflow:auto}
+nav button{background:#fff;color:#2e7d32;border:none;padding:10px;border-radius:6px}
+section{padding:15px}
+.card{background:#fff;padding:15px;margin:10px 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+input,select,textarea{width:100%;padding:10px;margin:5px 0}
+button.action{background:#2e7d32;color:#fff;border:none;padding:10px;border-radius:6px}
+#map{height:300px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header><h2>AOC Monitoramento Florestal</h2></header>
+
+<section id="login">
+<div class="card">
+<h3>Login</h3>
+<input id="user" placeholder="Usuário">
+<input id="pass" type="password" placeholder="Senha">
+<button class="action" onclick="entrar()">Entrar</button>
+</div>
+</section>
+
+<section id="app" class="hidden">
+<nav>
+<button onclick="mostrar('dashboard')">Dashboard</button>
+<button onclick="mostrar('plantio')">Plantio</button>
+<button onclick="mostrar('formigas')">Formigas</button>
+<button onclick="mostrar('mapa')">Mapa</button>
+<button onclick="mostrar('fotos')">Fotos</button>
+<button onclick="mostrar('relatorios')">PDF</button>
+</nav>
+
+<div id="dashboard" class="card">
+<h3>Dashboard</h3>
+<p>Monitoramento de eucalipto e formigas.</p>
+</div>
+
+<div id="plantio" class="card hidden">
+<h3>Plantio</h3>
+<input placeholder="Talhão">
+<input placeholder="Quantidade de mudas">
+<input type="date">
+<button class="action">Salvar</button>
+</div>
+
+<div id="formigas" class="card hidden">
+<h3>Monitoramento de Formigas</h3>
+<input placeholder="Tipo">
+<textarea placeholder="Observações"></textarea>
+<button class="action">Salvar</button>
+</div>
+
+<div id="mapa" class="card hidden">
+<h3>Mapa e GPS</h3>
+<button class="action" onclick="gps()">Capturar GPS</button>
+<p id="gps"></p>
+<div id="map"></div>
+</div>
+
+<div id="fotos" class="card hidden">
+<h3>Câmera</h3>
+<input type="file" accept="image/*" capture="environment">
+</div>
+
+<div id="relatorios" class="card hidden">
+<h3>Relatórios</h3>
+<button class="action" onclick="window.print()">Gerar PDF</button>
+<p>Use "Salvar como PDF" no Android.</p>
+<input type="file" accept=".kml,.kmz,.geojson,.json">
+</div>
+</section>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+function entrar(){
+ document.getElementById('login').classList.add('hidden');
+ document.getElementById('app').classList.remove('hidden');
+ iniciarMapa();
+}
+function mostrar(id){
+ document.querySelectorAll('#app .card').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+let map;
+function iniciarMapa(){
+ if(map) return;
+ map=L.map('map').setView([-23.07,-44.96],13);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+}
+function gps(){
+ navigator.geolocation.getCurrentPosition(function(p){
+  document.getElementById('gps').innerHTML=
+   'Lat: '+p.coords.latitude+'<br>Lng: '+p.coords.longitude;
+  if(map){
+   L.marker([p.coords.latitude,p.coords.longitude]).addTo(map);
+   map.setView([p.coords.latitude,p.coords.longitude],16);
+  }
+ });
+}
+</script>
+</body>
+</html>
